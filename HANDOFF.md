@@ -60,23 +60,21 @@ await page.click('#scan');
 
 Di Windows, `deviceId` pada dialog ini sama dengan MAC address, jadi MAC bisa dikumpulkan dari hasil scan tanpa menyambung.
 
-## Pemeriksaan massal (belum selesai)
+## Audit massal
 
-Pernah dicoba membandingkan 20 unit BXP-B-D terhadap satu konfigurasi acuan dengan skrip sementara (baca saja):
+`audit.py` (Python + `bleak`, baca saja). Dijalankan pada 20 unit BXP-B-D: **semuanya sama** dengan acuan. Satu unit tidak ditemukan pada scan 30 detik pertama dan berhasil saat diulang dengan `--scan 90`. Deteksi perbedaan diuji dengan acuan yang sengaja diubah.
 
-- Unit acuan dan satu unit lain: **sama persis**
-- 18 unit lainnya: **belum diperiksa**
+**Aturan perbandingan (keputusan pemilik proyek):** nilai di dalam fitur yang off tidak ditandai beda, karena tidak berjalan. Diterapkan di `active_only()`, dites di `test_audit.py`. Rinciannya di README. Dasarnya: aplikasi Android menyembunyikan setting tersebut saat saklarnya off. Perilaku firmware-nya sendiri tidak diuji secara fisik.
 
-Skripnya tidak disimpan di repo. Waktu yang dibutuhkan sekitar 30 detik per unit.
+**Tombol yang sulit terdeteksi.** Pada rentang lain, empat unit berulang kali tidak muncul saat scan. Setelah terbaca, keempatnya punya "tetap advertising sebelum trigger" = off di long press. Kemungkinan itu penyebabnya (belum dibuktikan). Kalau ada unit tidak ditemukan, long press dulu lalu langsung scan.
+
+Protokol di `audit.py` adalah salinan terpisah dari `public/protocol.js`. Kalau salah satu diubah, periksa yang lain. `npm test` tidak mencakup skrip Python.
 
 ## Saran pekerjaan berikutnya
 
 1. Ekspor konfigurasi ke JSON dari UI (format: `examples/benchmark.example.json`).
-2. Halaman audit: bandingkan perangkat dengan JSON acuan, tampilkan yang berbeda.
-3. Terapkan JSON acuan ke perangkat, dengan pratinjau perbedaan sebelum menulis.
-4. Uji di BXP-B-CR.
-
-Untuk poin 2, bandingkan hanya bagian setting. Nama, device ID, MAC, baterai, tanggal produksi, dan penghitung event memang berbeda tiap unit.
+2. Terapkan JSON acuan ke perangkat, dengan pratinjau perbedaan sebelum menulis.
+3. Uji di BXP-B-CR, lalu dukung CR dan D firmware tipe 0 di `audit.py`.
 
 ## Keamanan
 

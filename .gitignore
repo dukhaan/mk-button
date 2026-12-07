@@ -1,5 +1,9 @@
 # Berisi MAC address dan konfigurasi perangkat asli
 backup/
+audit-results/
+
+.venv/
+__pycache__/
 
 node_modules/
 .playwright-mcp/

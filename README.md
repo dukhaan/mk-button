@@ -149,9 +149,94 @@ Panel **Log BLE** di bagian bawah halaman menampilkan byte yang dikirim (`TX`) d
 
 Log hanya tersimpan di halaman (maksimal sekitar 300 baris) dan hilang saat halaman dimuat ulang. Salin manual kalau perlu.
 
-### 4. Yang tidak dihasilkan
+### 4. Laporan audit massal
 
-Aplikasi **belum bisa** mengekspor konfigurasi ke file, mengimpornya kembali, atau memeriksa banyak tombol sekaligus. Contoh format JSON untuk acuan konfigurasi ada di [`examples/benchmark.example.json`](examples/benchmark.example.json). File itu belum dibaca oleh aplikasi.
+Lihat bagian di bawah. Aplikasi web sendiri belum bisa mengekspor atau mengimpor konfigurasi.
+
+## Audit banyak tombol (`audit.py`)
+
+Skrip Python untuk membandingkan setting banyak tombol **BXP-B-D (firmware tipe 1)** dengan satu file acuan. Skrip ini **hanya membaca**; satu-satunya perintah tulis yang dikirim adalah login password.
+
+Butuh Python 3.9 atau lebih baru (diuji di 3.11, Windows 11).
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python audit.py 0161 0180 --benchmark examples/benchmark.example.json
+```
+
+Di Linux/macOS ganti `.venv\Scripts\` dengan `.venv/bin/` (belum diuji; di macOS yang tampil bukan MAC address).
+
+Angka `0161 0180` adalah rentang **nama Bluetooth** tombol. Untuk unit yang tidak berurutan pakai `--only 0202 0211 0216`. Password ditanyakan saat dijalankan, atau diambil dari `MK_PASSWORD`.
+
+**Memakai asisten AI** (mis. Claude Code): buka folder repo ini lalu minta saja "cek 0201 - 0220". Petunjuk di [`AGENTS.md`](AGENTS.md) menyuruhnya menjalankan audit dengan jendela status.
+
+| Opsi | Default | Fungsi |
+|---|---|---|
+| `--benchmark` | `examples/benchmark.example.json` | file acuan |
+| `--parallel` | 3 | jumlah koneksi sekaligus, turunkan bila sering gagal |
+| `--retries` | 2 | percobaan ulang bila koneksi gagal |
+| `--scan` | 90 | batas menunggu satu unit muncul (detik) |
+| `--alert` | 10 | minta unit ditekan bila belum muncul setelah sekian detik |
+| `--no-window` | | tanpa jendela status, hanya teks di terminal |
+
+**Jendela status.** Selama audit, muncul jendela yang menampilkan status tiap unit:
+
+| Status | Arti |
+|---|---|
+| Mencari device | belum terdeteksi |
+| KLIK TAHAN! | belum muncul setelah `--alert` detik, klik tahan tombol tersebut |
+| Ditemukan, antre | terdeteksi, menunggu giliran disambung |
+| Sedang dicek | tersambung dan setting sedang dibaca |
+| SAMA / BEDA | hasil perbandingan; klik baris BEDA untuk rinciannya |
+| GAGAL | tidak ditemukan atau tidak bisa dibaca, alasannya di kolom Keterangan |
+
+![Audit berjalan](docs/5-audit-berjalan.png)
+
+![Audit selesai](docs/6-audit-selesai.png)
+
+Gambar di atas memakai data contoh. Jendela tetap terbuka setelah selesai sampai kamu tutup.
+
+Scan berjalan terus dan tiap unit langsung dicek begitu terdeteksi, jadi beberapa unit bisa diproses bersamaan. Peringatan KLIK TAHAN bisa muncul untuk unit yang sebenarnya menyusul sendiri beberapa detik kemudian, terutama saat mencari banyak unit. Naikkan `--alert` bila terlalu cepat.
+
+> Long press memicu **alarm sungguhan** (LED, buzzer, dan advertising alarm sesuai setting) serta menambah penghitung long press. Kalau ada sistem penerima alarm yang aktif, beri tahu operatornya dulu.
+
+Contoh hasil (MAC disamarkan):
+
+```
+Nama   MAC               Baterai       Hasil
+0001   00:00:00:00:00:01 3144 mV 100%  sama
+0002   00:00:00:00:00:02 3144 mV 100%  3 BEDA
+0003   -                 -             GAGAL: tidak ditemukan
+
+0002:
+  quickSwitch.scanResponse: acuan=False perangkat=True
+  alarmSlots[long press].trigger.durationS: acuan=60 perangkat=30
+  settings.effectiveClickIntervalMs: acuan=700 perangkat=600
+
+Sama: 1  Beda: 1  Gagal: 1  (40 detik)
+```
+
+Sebagai patokan waktu, 20 tombol butuh sekitar 5 menit.
+
+Laporan lengkap juga disimpan di `audit-results/` (tidak ikut ke Git karena berisi MAC).
+
+**Yang dibandingkan:** tipe, firmware, hardware, quick switch, empat slot alarm, dismiss alarm, remote reminder, dan setting. Nama harus sama dengan nama yang dicari, dan device ID harus berpola `0161` → `000161`.
+
+**Yang tidak dibandingkan:** MAC, baterai, tanggal produksi, penghitung event.
+
+**Fitur yang off tidak dihitung beda.** Isinya tidak berjalan, jadi perbedaan di dalamnya diabaikan, asalkan fiturnya off **di acuan dan di tombol**:
+
+| Kondisi | Yang diabaikan |
+|---|---|
+| Slot alarm off | seluruh isi slot |
+| Slot on, alarm mode off | setting trigger, notifikasi, waktu diam |
+| Tipe notifikasi tidak memakai LED/buzzer | durasi dan interval kanal itu |
+| Power saving off | waktu diam |
+
+Kalau salah satu sisi on, tetap dilaporkan. Perbedaan yang diabaikan masih tercatat di bagian `ignored` pada laporan JSON.
+
+Untuk membuat acuan sendiri, salin [`examples/benchmark.example.json`](examples/benchmark.example.json) lalu ubah nilainya.
 
 ## Pengujian
 
@@ -161,11 +246,22 @@ npm test
 
 Menjalankan 6 tes: byte perintah dibandingkan dengan keluaran library Android vendor, parsing balasan, dan alur koneksi terhadap simulator. Tidak butuh perangkat.
 
+Perbandingan dan pencarian pada audit dites terpisah:
+
+```powershell
+.venv\Scripts\python -m unittest test_audit
+```
+
 ## Struktur
 
 ```
 ├── server.js          server statis lokal (hanya 127.0.0.1)
 ├── test.js            tes protokol dan simulator
+├── audit.py           audit banyak tombol (Python)
+├── status_window.py   jendela status untuk audit.py
+├── AGENTS.md          petunjuk untuk asisten AI (CLAUDE.md merujuk ke sini)
+├── test_audit.py      tes perbandingan dan pencarian banyak unit
+├── requirements.txt   dependency audit.py
 ├── public/
 │   ├── index.html
 │   ├── style.css
@@ -192,6 +288,6 @@ Menjalankan 6 tes: byte perintah dibandingkan dengan keluaran library Android ve
 
 - Update firmware (DFU)
 - Ekspor riwayat event
-- Ekspor/impor konfigurasi dan pemeriksaan massal
+- Ekspor/impor konfigurasi, dan menerapkan acuan ke banyak tombol
 - Daftar scan beserta data advertising (browser hanya menyediakan dialog pilih)
 - Tanggal produksi untuk CR dan D firmware tipe 0 (diblokir Web Bluetooth)
