@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MK Button Config</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>MK Button Config</h1>
+    <span id="status" class="badge">Belum terhubung</span>
+    <button id="disconnect" class="secondary" hidden>Putuskan</button>
+  </header>
+
+  <main>
+    <section id="connect" class="card">
+      <h2>Hubungkan perangkat</h2>
+      <p id="unsupported" class="warn" hidden>Browser ini tidak mendukung Web Bluetooth. Pakai Chrome atau Edge, buka lewat http://localhost.</p>
+      <div class="field">
+        <label for="variant">Tipe</label>
+        <select id="variant">
+          <option value="auto">Deteksi otomatis</option>
+          <option value="cr">BXP-B-CR</option>
+          <option value="d">BXP-B-D</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="prefix">Filter nama</label>
+        <input id="prefix" placeholder="kosong = tampilkan semua">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" maxlength="16" autocomplete="off" placeholder="bila perangkat memakai password">
+      </div>
+      <div class="actions">
+        <button id="scan">Cari &amp; hubungkan</button>
+        <button id="demo" class="secondary">Coba mode simulasi</button>
+      </div>
+    </section>
+
+    <div id="workspace" hidden>
+      <nav id="tabs"></nav>
+      <div id="panel"></div>
+    </div>
+
+    <details class="card">
+      <summary>Log BLE</summary>
+      <pre id="log"></pre>
+    </details>
+  </main>
+
+  <div id="toast" role="status"></div>
+
+  <dialog id="dialog">
+    <form method="dialog">
+      <p id="dialog-text"></p>
+      <input id="dialog-input" type="password" maxlength="16" autocomplete="off">
+      <div class="actions">
+        <button value="cancel" class="secondary">Batal</button>
+        <button value="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

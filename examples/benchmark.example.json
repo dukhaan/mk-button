@@ -1,0 +1,52 @@
+{
+  "device": {
+    "name": "0000",
+    "deviceId": "000000",
+    "mac": "00:00:00:00:00:00",
+    "type": "BXP-B-D",
+    "firmwareType": 1,
+    "firmware": "V2.0.3",
+    "hardware": "MKBN Series"
+  },
+  "quickSwitch": {
+    "connectable": true,
+    "passwordVerification": true,
+    "resetByButton": false,
+    "scanResponse": true,
+    "dismissByButton": false
+  },
+  "alarmSlots": [
+    {
+      "slot": "single press",
+      "adv": { "enable": false, "frameType": "alarm info", "intervalMs": 1000, "rangingDbm": 0, "txPowerDbm": 0 },
+      "trigger": { "enable": false, "advBeforeTrigger": false, "durationS": 30, "intervalMs": 1000, "txPowerDbm": 0 },
+      "notify": { "type": "silent", "led": { "time": 10, "interval": 1 }, "buzzer": { "time": 30, "interval": 5 } }
+    },
+    {
+      "slot": "double press",
+      "adv": { "enable": false, "frameType": "alarm info", "intervalMs": 1000, "rangingDbm": 0, "txPowerDbm": 0 },
+      "trigger": { "enable": false, "advBeforeTrigger": false, "durationS": 30, "intervalMs": 1000, "txPowerDbm": 0 },
+      "notify": { "type": "silent", "led": { "time": 10, "interval": 1 }, "buzzer": { "time": 30, "interval": 5 } }
+    },
+    {
+      "slot": "long press",
+      "adv": { "enable": true, "frameType": "alarm info", "intervalMs": 1000, "rangingDbm": 0, "txPowerDbm": 3 },
+      "trigger": { "enable": true, "advBeforeTrigger": true, "durationS": 30, "intervalMs": 1000, "txPowerDbm": 4 },
+      "notify": { "type": "led+buzzer", "led": { "time": 10, "interval": 1 }, "buzzer": { "time": 30, "interval": 5 } }
+    },
+    {
+      "slot": "abnormal inactivity",
+      "inactivityS": 10,
+      "adv": { "enable": false, "frameType": "alarm info", "intervalMs": 1000, "rangingDbm": 0, "txPowerDbm": 0 },
+      "trigger": { "enable": false, "advBeforeTrigger": false, "durationS": 30, "intervalMs": 1000, "txPowerDbm": 0 },
+      "notify": { "type": "silent", "led": { "time": 10, "interval": 1 }, "buzzer": { "time": 30, "interval": 5 } }
+    }
+  ],
+  "dismissAlarm": { "type": "silent", "led": { "time": 10, "interval": 1 }, "buzzer": { "time": 30, "interval": 5 } },
+  "remoteReminder": { "led": { "time": 3, "interval": 1 }, "buzzer": { "time": 20, "interval": 5 } },
+  "settings": {
+    "effectiveClickIntervalMs": 600,
+    "powerSaving": { "enable": false, "staticTimeS": 600 },
+    "accelerometer": { "fullScale": "2g", "samplingRate": "10Hz", "motionThreshold": 80 }
+  }
+}

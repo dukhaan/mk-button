@@ -1,0 +1,6 @@
+# Berisi MAC address dan konfigurasi perangkat asli
+backup/
+
+node_modules/
+.playwright-mcp/
+*.log
